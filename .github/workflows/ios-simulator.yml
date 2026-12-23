@@ -1,1 +1,46 @@
+name: Build iOS Simulator App
 
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.3'
+          channel: stable
+
+      - name: Get Flutter dependencies
+        working-directory: example
+        run: flutter pub get
+
+      - name: Install CocoaPods
+        working-directory: example/ios
+        run: pod install
+
+      - name: Build iOS Simulator app
+        working-directory: example
+        run: flutter build ios --simulator --debug --no-codesign
+
+      - name: Zip simulator app
+        run: |
+          ditto -c -k --sequesterRsrc --keepParent \
+            example/build/ios/iphonesimulator/Runner.app \
+            Runner.app.zip
+
+      - name: Upload app artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: UWB-iOS-Simulator-App
+          path: Runner.app.zip
+          retention-days: 7
