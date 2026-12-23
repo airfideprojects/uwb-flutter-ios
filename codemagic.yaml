@@ -1,3 +1,4 @@
+
 workflows:
   uwb-ios-simulator:
     name: UWB iOS Simulator App
@@ -14,8 +15,13 @@ workflows:
       - name: Get Flutter dependencies
         script: flutter pub get
 
+      - name: Install CocoaPods
+        script: |
+          cd ios
+          pod install
+
       - name: Build iOS Simulator app
-        script: flutter build ios --simulator --debug
+        script: flutter build ios --simulator --debug --no-codesign
 
       - name: Zip simulator app
         script: |
