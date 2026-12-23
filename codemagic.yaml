@@ -1,0 +1,33 @@
+workflows:
+  uwb-ios-simulator:
+    name: UWB iOS Simulator App
+    max_build_duration: 120
+    instance_type: mac_mini_m2
+
+    working_directory: example
+
+    environment:
+      flutter: 3.50.3
+      xcode: latest
+      cocoapods: default
+
+    scripts:
+      - name: Get Flutter dependencies
+        script: flutter pub get
+
+      - name: Install iOS pods
+        script: |
+          cd ios
+          pod install
+
+      - name: Build iOS Simulator app
+        script: flutter build ios --simulator --debug --no-codesign
+
+      - name: Zip simulator app
+        script: |
+          ditto -c -k --sequesterRsrc --keepParent \
+            build/ios/iphonesimulator/Runner.app \
+            Runner.app.zip
+
+    artifacts:
+      - Runner.app.zip
